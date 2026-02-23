@@ -1,0 +1,51 @@
+# =========================
+# Node / Electron
+# =========================
+node_modules/
+dist/
+out/
+release/
+*.tsbuildinfo
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+
+# =========================
+# Python env / cache
+# =========================
+.venv/
+.python-version
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.ropeproject/
+pip-wheel-metadata/
+pip-log.txt
+.coverage
+coverage.xml
+
+# =========================
+# Runtime generated outputs
+# =========================
+results/
+downloads/
+models/
+logs/
+
+# =========================
+# IDE / OS
+# =========================
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# =========================
+# Secrets
+# =========================
+.env
+.env.*
+!.env.example

@@ -1,0 +1,84 @@
+{
+  "name": "youtube-multi-keyword-analyzer-gui",
+  "version": "0.1.0",
+  "description": "视频分析助手：一键抓取热门视频并评分、AI大模型自动总结、AI语音模型自动分析视频内容",
+  "main": "main.js",
+  "scripts": {
+    "oneclick": "node scripts/one_click_run.js",
+    "start": "electron .",
+    "pack": "electron-builder --dir",
+    "dist:win": "electron-builder --win nsis",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
+    "dist:zip": "electron-builder --win zip",
+    "cleanup:preview": "python scripts/cleanup_outputs.py --keep 8",
+    "cleanup:apply": "python scripts/cleanup_outputs.py --keep 8 --apply"
+  },
+  "author": "",
+  "license": "MIT",
+  "build": {
+    "appId": "com.zhousu.video-analysis-assistant",
+    "productName": "视频分析助手",
+    "asar": false,
+    "files": [
+      "main.js",
+      "preload.js",
+      "main.py",
+      "requirements.txt",
+      "renderer/**/*",
+      "src/**/*",
+      "scripts/**/*",
+      "package.json",
+      "README.md",
+      "!results/**/*",
+      "!downloads/**/*",
+      "!models/**/*",
+      "!.venv/**/*",
+      "!.git/**/*",
+      "!.vscode/**/*"
+    ],
+    "directories": {
+      "output": "release"
+    },
+    "win": {
+      "signAndEditExecutable": false,
+      "target": [
+        {
+          "target": "nsis",
+          "arch": [
+            "x64"
+          ]
+        }
+      ]
+    },
+    "mac": {
+      "category": "public.app-category.productivity",
+      "target": [
+        {
+          "target": "dmg",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        },
+        {
+          "target": "zip",
+          "arch": [
+            "x64",
+            "arm64"
+          ]
+        }
+      ]
+    },
+    "nsis": {
+      "oneClick": false,
+      "allowToChangeInstallationDirectory": true,
+      "createDesktopShortcut": true,
+      "createStartMenuShortcut": true
+    }
+  },
+  "devDependencies": {
+    "electron": "^30.0.0",
+    "electron-builder": "^24.13.3"
+  }
+}
+

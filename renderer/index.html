@@ -1,0 +1,1062 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="UTF-8" />
+    <title>视频分析助手</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <style>
+      :root {
+        color-scheme: dark light;
+        --bg: #070b10;
+        --bg-elevated: #101622;
+        --border-subtle: #262b3a;
+        --accent: #4f8cff;
+        --accent-soft: rgba(79, 140, 255, 0.12);
+        --accent-strong: rgba(79, 140, 255, 0.25);
+        --text-main: #e5e9f0;
+        --text-muted: #9aa4c2;
+        --danger: #ff6b81;
+      }
+
+      * {
+        box-sizing: border-box;
+      }
+
+      [hidden] {
+        display: none !important;
+      }
+
+      html,
+      body {
+        margin: 0;
+        padding: 0;
+        height: 100%;
+        font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI',
+          Roboto, 'PingFang SC', 'Microsoft Yahei', sans-serif;
+        background: radial-gradient(circle at top, #111827 0, #020617 45%, #000 100%);
+        color: var(--text-main);
+      }
+
+      body {
+        display: flex;
+        flex-direction: column;
+      }
+
+      header {
+        padding: 16px 24px;
+        border-bottom: 1px solid var(--border-subtle);
+        backdrop-filter: blur(14px);
+        background: linear-gradient(
+          to right,
+          rgba(15, 23, 42, 0.9),
+          rgba(15, 23, 42, 0.7)
+        );
+        display: flex;
+        align-items: flex-start;
+        justify-content: space-between;
+        gap: 16px;
+      }
+
+      .app-title {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .app-title-main {
+        font-size: 18px;
+        font-weight: 600;
+        letter-spacing: 0.03em;
+      }
+
+      .app-title-sub {
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .controls {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 10px;
+        min-width: 760px;
+      }
+
+      .control-row {
+        display: flex;
+        align-items: center;
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+
+      .control-field {
+        display: flex;
+        flex-direction: column;
+        gap: 4px;
+      }
+
+      .control-field-label {
+        font-size: 11px;
+        color: var(--text-muted);
+        line-height: 1.2;
+        padding-left: 8px;
+      }
+
+      .button-row {
+        justify-content: flex-end;
+      }
+
+      .keyword-input {
+        min-width: 170px;
+        max-width: 220px;
+        padding: 6px 10px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text-main);
+        font-size: 12px;
+        outline: none;
+      }
+
+      .keyword-input::placeholder {
+        color: var(--text-muted);
+      }
+
+      .keyword-input:focus {
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent-soft);
+      }
+
+      .time-range-select {
+        min-width: 120px;
+        max-width: 140px;
+      }
+
+      .api-key-input {
+        min-width: 0;
+        max-width: none;
+        width: 100%;
+      }
+
+      .api-key-wrap {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        min-width: 260px;
+        max-width: 360px;
+        flex: 1;
+      }
+
+      .ghost-btn {
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text-muted);
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 5px 10px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .ghost-btn:hover {
+        border-color: var(--accent);
+        color: var(--text-main);
+      }
+
+      button.primary {
+        border-radius: 999px;
+        border: 1px solid var(--accent);
+        background: radial-gradient(circle at top left, #60a5fa, #2563eb);
+        color: #f9fafb;
+        font-size: 13px;
+        font-weight: 500;
+        padding: 7px 18px;
+        cursor: pointer;
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        box-shadow: 0 10px 25px rgba(37, 99, 235, 0.45);
+        transition: transform 0.06s ease-out, box-shadow 0.08s ease-out,
+          background 0.12s ease-out, translate 0.08s ease-out;
+      }
+
+      button.primary:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 16px 35px rgba(37, 99, 235, 0.55);
+      }
+
+      button.primary:active {
+        transform: translateY(0);
+        box-shadow: 0 6px 18px rgba(15, 23, 42, 0.9);
+      }
+
+      button.primary span.icon {
+        display: inline-flex;
+        width: 16px;
+        height: 16px;
+        align-items: center;
+        justify-content: center;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.35);
+        font-size: 11px;
+      }
+
+      .file-label {
+        font-size: 13px;
+        color: var(--text-muted);
+        flex: 1;
+        min-width: 260px;
+        white-space: normal;
+        text-overflow: unset;
+        overflow: visible;
+        line-height: 1.5;
+      }
+
+      .run-state {
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        font-size: 11px;
+        padding: 4px 10px;
+        color: var(--text-muted);
+        background: rgba(15, 23, 42, 0.9);
+      }
+
+      .run-state.running {
+        border-color: rgba(250, 204, 21, 0.5);
+        color: #facc15;
+      }
+
+      .run-state.success {
+        border-color: rgba(34, 197, 94, 0.5);
+        color: #86efac;
+      }
+
+      .run-state.failed {
+        border-color: rgba(248, 113, 113, 0.5);
+        color: #fda4af;
+      }
+
+      .progress-wrap {
+        width: 100%;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .progress-head {
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 12px;
+        font-size: 12px;
+        color: var(--text-muted);
+      }
+
+      .progress-label {
+        min-width: 0;
+        white-space: nowrap;
+        overflow: hidden;
+        text-overflow: ellipsis;
+      }
+
+      .progress-percent {
+        color: var(--text-main);
+        font-variant-numeric: tabular-nums;
+      }
+
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        overflow: hidden;
+      }
+
+      .progress-bar {
+        width: 0%;
+        height: 100%;
+        border-radius: 999px;
+        background: linear-gradient(90deg, #60a5fa, #2563eb);
+        transition: width 0.22s ease;
+      }
+
+      main {
+        flex: 1;
+        display: grid;
+        grid-template-columns: 290px minmax(0, 1fr);
+        gap: 16px;
+        padding: 16px 18px 18px;
+      }
+
+      .panel {
+        border-radius: 16px;
+        background: radial-gradient(circle at top left, #111827, #020617);
+        border: 1px solid var(--border-subtle);
+        box-shadow: 0 22px 50px rgba(0, 0, 0, 0.7);
+        display: flex;
+        flex-direction: column;
+        overflow: hidden;
+      }
+
+      .panel-header {
+        padding: 12px 16px;
+        border-bottom: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: space-between;
+        gap: 8px;
+      }
+
+      .panel-title {
+        font-size: 13px;
+        font-weight: 600;
+        letter-spacing: 0.04em;
+        text-transform: uppercase;
+        color: var(--text-muted);
+      }
+
+      .panel-body {
+        padding: 10px 14px 14px;
+        overflow: auto;
+      }
+
+      .meta-grid {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 8px 10px;
+        font-size: 12px;
+      }
+
+      .meta-item-label {
+        color: var(--text-muted);
+      }
+
+      .meta-item-value {
+        font-weight: 500;
+      }
+
+      .meta-stats-row {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 8px;
+        margin-top: 10px;
+        font-size: 11px;
+      }
+
+      .meta-stat-card {
+        border-radius: 999px;
+        padding: 6px 9px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        gap: 6px;
+        color: var(--text-muted);
+      }
+
+      .meta-stat-icon {
+        font-size: 13px;
+      }
+
+      .meta-stat-main {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-main);
+      }
+
+      .meta-stat-sub {
+        font-size: 11px;
+      }
+
+      .badge {
+        display: inline-flex;
+        align-items: center;
+        gap: 4px;
+        border-radius: 999px;
+        padding: 2px 8px;
+        font-size: 11px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid var(--border-subtle);
+        color: var(--text-muted);
+      }
+
+      .badge-dot {
+        width: 6px;
+        height: 6px;
+        border-radius: 999px;
+        background: #22c55e;
+        box-shadow: 0 0 0 4px rgba(34, 197, 94, 0.3);
+      }
+
+      .keyword-list {
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .keyword-item {
+        border-radius: 10px;
+        padding: 6px 9px;
+        cursor: pointer;
+        border: 1px solid transparent;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+        font-size: 12px;
+        transition: background 0.12s ease-out, border-color 0.12s ease-out,
+          transform 0.06s ease-out;
+      }
+
+      .keyword-item:hover {
+        background: rgba(15, 23, 42, 0.9);
+        transform: translateY(-1px);
+      }
+
+      .keyword-item.active {
+        background: var(--accent-soft);
+        border-color: var(--accent);
+        box-shadow: 0 0 0 1px var(--accent-strong);
+      }
+
+      .keyword-pill {
+        flex: 1;
+        display: flex;
+        flex-direction: column;
+        gap: 2px;
+      }
+
+      .keyword-name {
+        font-size: 13px;
+        font-weight: 500;
+      }
+
+      .keyword-meta {
+        color: var(--text-muted);
+        font-size: 11px;
+      }
+
+      .score-badge {
+        font-size: 11px;
+        padding: 3px 8px;
+        border-radius: 999px;
+        background: rgba(15, 23, 42, 0.9);
+        border: 1px solid var(--border-subtle);
+      }
+
+      .layout-main {
+        display: grid;
+        grid-template-rows: auto minmax(0, 1fr);
+        gap: 10px;
+      }
+
+      .insights-grid {
+        display: grid;
+        grid-template-columns: repeat(3, minmax(0, 1fr));
+        gap: 10px;
+      }
+
+      .insight-card {
+        border-radius: 12px;
+        padding: 10px 11px;
+        background: rgba(15, 23, 42, 0.88);
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
+      }
+
+      .insight-title {
+        font-size: 12px;
+        font-weight: 500;
+        color: var(--text-muted);
+      }
+
+      .insight-body {
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--text-main);
+        white-space: pre-wrap;
+      }
+
+      .video-table {
+        width: 100%;
+        border-collapse: collapse;
+        font-size: 12px;
+      }
+
+      .video-table th,
+      .video-table td {
+        padding: 7px 8px;
+        text-align: left;
+        border-bottom: 1px solid rgba(15, 23, 42, 0.8);
+      }
+
+      .video-table th {
+        font-size: 11px;
+        text-transform: uppercase;
+        letter-spacing: 0.06em;
+        color: var(--text-muted);
+        position: sticky;
+        top: 0;
+        background: radial-gradient(circle at top, #020617, #020617);
+        z-index: 1;
+      }
+
+      .video-table tbody tr:hover {
+        background: rgba(15, 23, 42, 0.85);
+      }
+
+      .video-title {
+        font-weight: 500;
+      }
+
+      .video-title-link {
+        color: #cfe3ff;
+        cursor: pointer;
+        text-decoration: underline;
+        text-underline-offset: 2px;
+      }
+
+      .video-title-link:hover {
+        color: #e9f2ff;
+      }
+
+      .thumb-img {
+        width: 84px;
+        height: 48px;
+        object-fit: cover;
+        border-radius: 6px;
+        border: 1px solid var(--border-subtle);
+        cursor: pointer;
+        display: block;
+        background: #0b1220;
+      }
+
+      .thumb-img:hover {
+        border-color: var(--accent);
+      }
+
+      .thumb-fallback {
+        width: 84px;
+        height: 48px;
+        border-radius: 6px;
+        border: 1px solid var(--border-subtle);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 11px;
+        color: var(--text-muted);
+        background: #0b1220;
+      }
+
+      .video-channel {
+        color: var(--text-muted);
+      }
+
+      .audio-summary {
+        margin-top: 5px;
+        padding: 5px 7px;
+        border-radius: 8px;
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.85);
+        color: #cfe3ff;
+        font-size: 11px;
+        line-height: 1.45;
+        white-space: pre-wrap;
+      }
+
+      .video-summary-content {
+        display: flex;
+        flex-direction: column;
+        gap: 8px;
+      }
+
+      .video-summary-title {
+        font-size: 13px;
+        font-weight: 600;
+        color: var(--text-main);
+      }
+
+      .video-summary-meta {
+        font-size: 11px;
+        color: var(--text-muted);
+      }
+
+      .video-summary-body {
+        font-size: 12px;
+        line-height: 1.6;
+        color: var(--text-main);
+        white-space: pre-wrap;
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 10px;
+        background: rgba(15, 23, 42, 0.88);
+      }
+
+      .table-action-btn {
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text-main);
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 4px 9px;
+        cursor: pointer;
+        white-space: nowrap;
+      }
+
+      .table-action-btn:hover {
+        border-color: var(--accent);
+      }
+
+      .table-action-btn:disabled {
+        opacity: 0.6;
+        cursor: not-allowed;
+      }
+
+      .pill {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        padding: 2px 7px;
+        border-radius: 999px;
+        font-size: 11px;
+        border: 1px solid rgba(148, 163, 184, 0.4);
+        color: var(--text-muted);
+      }
+
+      .log-toolbar {
+        display: flex;
+        align-items: center;
+        gap: 8px;
+      }
+
+      .log-count {
+        font-size: 11px;
+        color: var(--text-muted);
+        border: 1px solid var(--border-subtle);
+        border-radius: 999px;
+        padding: 2px 8px;
+      }
+
+      .log-clear-btn {
+        border: 1px solid var(--border-subtle);
+        background: rgba(15, 23, 42, 0.9);
+        color: var(--text-muted);
+        border-radius: 999px;
+        font-size: 11px;
+        padding: 3px 10px;
+        cursor: pointer;
+      }
+
+      .log-clear-btn:hover {
+        border-color: var(--accent);
+        color: var(--text-main);
+      }
+
+      .log-console {
+        background: #050a13;
+        border: 1px solid var(--border-subtle);
+        border-radius: 10px;
+        padding: 10px;
+        font-size: 12px;
+        line-height: 1.45;
+        color: #d9e2f2;
+        height: 160px;
+        overflow: auto;
+        white-space: pre-wrap;
+        word-break: break-word;
+      }
+
+      .log-line {
+        margin: 0 0 4px;
+      }
+
+      .log-stdout {
+        color: #cfe3ff;
+      }
+
+      .log-stderr {
+        color: #ff9fb0;
+      }
+
+      .log-status {
+        color: #7dd3fc;
+      }
+
+      .empty-state {
+        height: 100%;
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        justify-content: center;
+        gap: 10px;
+        text-align: center;
+        color: var(--text-muted);
+      }
+
+      .empty-icon {
+        width: 52px;
+        height: 52px;
+        border-radius: 16px;
+        background: radial-gradient(circle at top left, #0f172a, #020617);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 26px;
+        box-shadow: 0 18px 40px rgba(0, 0, 0, 0.7);
+      }
+
+      .empty-title {
+        font-size: 15px;
+        font-weight: 500;
+      }
+
+      .empty-desc {
+        font-size: 12px;
+        max-width: 360px;
+      }
+
+      .error {
+        color: var(--danger);
+        font-size: 12px;
+      }
+
+      @media (max-width: 1024px) {
+        header {
+          flex-direction: column;
+          align-items: stretch;
+        }
+
+        .controls {
+          min-width: 0;
+        }
+
+        main {
+          grid-template-columns: minmax(0, 1fr);
+          grid-template-rows: auto auto;
+        }
+      }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="app-title">
+        <div class="app-title-main">视频分析助手</div>
+        <div class="app-title-sub">
+          一键抓取热门视频并评分，AI 大模型自动总结，AI 语音模型自动分析视频内容。
+        </div>
+      </div>
+      <div class="controls">
+        <div class="control-row">
+          <div class="file-label" id="fileLabel">尚未选择 / 生成 analysis_data.json</div>
+          <div class="run-state" id="runState">状态：空闲</div>
+        </div>
+        <div class="control-row">
+          <div class="progress-wrap" id="pipelineProgressWrap" aria-live="polite">
+            <div class="progress-head">
+              <span class="progress-label" id="pipelineProgressLabel">进度：等待开始</span>
+              <span class="progress-percent" id="pipelineProgressPercent">0%</span>
+            </div>
+            <div class="progress-track">
+              <div class="progress-bar" id="pipelineProgressBar"></div>
+            </div>
+          </div>
+        </div>
+        <div class="control-row">
+          <div class="control-field">
+            <div class="control-field-label">抓取平台</div>
+            <select id="platformSelect" class="keyword-input time-range-select" style="min-width: 120px; max-width: 140px">
+              <option value="youtube" selected>YouTube</option>
+              <option value="bilibili">Bilibili</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">主关键词（必填）</div>
+            <input
+              id="mainKeywordInput"
+              class="keyword-input"
+              type="text"
+              placeholder="主关键词（必填）"
+            />
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">发布时间范围</div>
+            <select id="timeRangeSelect" class="keyword-input time-range-select">
+              <option value="all">有史以来</option>
+              <option value="1y">1年</option>
+              <option value="6m">半年</option>
+              <option value="1m">一个月</option>
+              <option value="1w" selected>1周</option>
+              <option value="1d">1天</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">排序方式</div>
+            <select id="sortOrderSelect" class="keyword-input time-range-select" style="min-width: 140px; max-width: 170px">
+              <option value="viewCount" selected>按观看量</option>
+              <option value="date">按发布时间</option>
+              <option value="relevance">按相关性</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">主关键词抓取数</div>
+            <input
+              id="mainMaxResultsInput"
+              class="keyword-input"
+              type="number"
+              min="1"
+              max="50"
+              value="5"
+              placeholder="主关键词抓取数"
+              style="min-width: 120px; max-width: 140px"
+            />
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">竞品抓取数</div>
+            <input
+              id="competitorMaxResultsInput"
+              class="keyword-input"
+              type="number"
+              min="1"
+              max="50"
+              value="5"
+              placeholder="竞品抓取数"
+              style="min-width: 120px; max-width: 140px"
+            />
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">最小时长（秒）</div>
+            <input
+              id="minDurationInput"
+              class="keyword-input"
+              type="number"
+              min="0"
+              max="43200"
+              value="0"
+              placeholder="最小时长"
+              style="min-width: 120px; max-width: 140px"
+            />
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">最大时长（秒，0=不限）</div>
+            <input
+              id="maxDurationInput"
+              class="keyword-input"
+              type="number"
+              min="0"
+              max="43200"
+              value="0"
+              placeholder="最大时长"
+              style="min-width: 140px; max-width: 170px"
+            />
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">竞品关键词（逗号分隔）</div>
+            <input
+              id="competitorKeywordsInput"
+              class="keyword-input"
+              type="text"
+              placeholder="竞品关键词（逗号分隔，可选）"
+            />
+          </div>
+          <div class="control-field" style="min-width: 260px; flex: 1">
+            <div class="control-field-label">YouTube API Key（仅 YouTube）</div>
+            <div class="api-key-wrap">
+              <input
+                id="youtubeApiKeyInput"
+                class="keyword-input api-key-input"
+                type="password"
+                placeholder="YouTube API Key（可选，优先于 .env）"
+              />
+              <button id="toggleApiKeyBtn" class="ghost-btn">显示</button>
+            </div>
+          </div>
+        </div>
+        <div class="control-row">
+          <div class="control-field">
+            <div class="control-field-label">Whisper 模型</div>
+            <select id="whisperModelSelect" class="keyword-input time-range-select" style="min-width: 170px; max-width: 210px">
+              <option value="tiny">Whisper - tiny</option>
+              <option value="base">Whisper - base</option>
+              <option value="small" selected>Whisper - small</option>
+              <option value="medium">Whisper - medium</option>
+              <option value="large-v3">Whisper - large-v3</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">LLM 模型</div>
+            <select id="llmModelSelect" class="keyword-input time-range-select" style="min-width: 220px; max-width: 260px">
+              <option value="openai/gpt-4o-mini" selected>GPT - openai/gpt-4o-mini</option>
+              <option value="deepseek/deepseek-chat">DeepSeek - deepseek-chat</option>
+              <option value="qwen/qwen-2.5-72b-instruct">Qwen - qwen-2.5-72b-instruct</option>
+            </select>
+          </div>
+          <div class="control-field">
+            <div class="control-field-label">聚合模型列表（可选）</div>
+            <input
+              id="aggregateModelsInput"
+              class="keyword-input"
+              type="text"
+              placeholder="聚合模型列表（逗号分隔，可选）"
+              style="min-width: 280px; max-width: 360px"
+            />
+          </div>
+          <div class="control-field" style="min-width: 260px; flex: 1">
+            <div class="control-field-label">OpenRouter / DeepSeek API Key</div>
+            <div class="api-key-wrap">
+              <input
+                id="openrouterApiKeyInput"
+                class="keyword-input api-key-input"
+                type="password"
+                placeholder="OpenRouter API Key（LLM 用）"
+              />
+              <button id="toggleOpenrouterKeyBtn" class="ghost-btn">显示</button>
+            </div>
+          </div>
+        </div>
+        <div class="control-row button-row">
+          <button class="primary" id="checkPythonEnvBtn">
+            <span class="icon">🐍</span>
+            <span>检查 Python 环境</span>
+          </button>
+          <button class="primary" id="installPythonDepsBtn">
+            <span class="icon">📦</span>
+            <span>一键安装 Python 依赖</span>
+          </button>
+          <button class="primary" id="testModelBtn">
+            <span class="icon">🧪</span>
+            <span>测试 AI 连接</span>
+          </button>
+          <button class="primary" id="runPipelineBtn">
+            <span class="icon">⚙️</span>
+            <span>开始抓取并分析</span>
+          </button>
+          <button class="primary" id="openFileBtn">
+            <span class="icon">📂</span>
+            <span>打开已有分析结果</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <main>
+      <section class="panel" id="leftPanel">
+        <div class="panel-header">
+          <div class="panel-title">运行设置 / 关键词</div>
+          <div class="badge" id="metaBadge" hidden>
+            <span class="badge-dot"></span>
+            <span id="metaBadgeText">等待加载</span>
+          </div>
+        </div>
+        <div class="panel-body" id="leftPanelBody">
+          <div class="empty-state" id="leftEmpty">
+            <div class="empty-icon">🧠</div>
+            <div class="empty-title">加载一份分析结果开始</div>
+            <div class="empty-desc">
+              点击右上角「选择分析报告 JSON」，选择由管道
+              <code>step_05_generate_report.py</code>
+              生成的 <code>analysis_data.json</code>。
+            </div>
+          </div>
+          <div id="metaSection" hidden>
+            <div class="meta-grid" id="metaGrid"></div>
+            <div class="meta-stats-row" id="metaStats"></div>
+            <hr style="border: none; border-top: 1px solid var(--border-subtle); margin: 12px 0" />
+            <div style="font-size: 12px; margin-bottom: 6px; color: var(--text-muted)">
+              关键词列表
+            </div>
+            <div class="keyword-list" id="keywordList"></div>
+          </div>
+        </div>
+      </section>
+
+      <section class="layout-main">
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title" id="keywordPanelTitle">关键词洞察</div>
+          </div>
+          <div class="panel-body">
+            <div class="empty-state" id="insightEmpty">
+              <div class="empty-icon">📊</div>
+              <div class="empty-title">等待选择关键词</div>
+              <div class="empty-desc">
+                在左侧选择一个关键词后，这里会展示 LLM 聚合的内容摘要、评论洞察与情感分析。
+              </div>
+            </div>
+            <div class="insights-grid" id="insightsGrid" hidden></div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">视频列表</div>
+            <div class="pill" id="videoCountPill" hidden></div>
+          </div>
+          <div class="panel-body">
+            <div class="empty-state" id="videoEmpty">
+              <div class="empty-icon">🎬</div>
+              <div class="empty-title">暂无列表</div>
+              <div class="empty-desc">
+                加载分析结果并选择关键词后，这里会按观看量等排序展示该关键词下的 Top
+                视频列表。
+              </div>
+            </div>
+            <div style="max-height: 100%; overflow: auto" id="videoTableWrapper" hidden>
+              <table class="video-table" id="videoTable">
+                <thead>
+                  <tr>
+                    <th>#</th>
+                    <th>封面</th>
+                    <th>视频</th>
+                    <th>观看 / 点赞 / 评论</th>
+                    <th>时长</th>
+                    <th>评分 (观众 / 质量 / KOL)</th>
+                    <th>音频分析</th>
+                  </tr>
+                </thead>
+                <tbody id="videoTableBody"></tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">视频摘要详情</div>
+          </div>
+          <div class="panel-body">
+            <div class="empty-state" id="videoSummaryEmpty">
+              <div class="empty-icon">📝</div>
+              <div class="empty-title">请选择一条视频查看摘要</div>
+              <div class="empty-desc">
+                需要先点击「下载音频并摘要」生成结果，完成后才可以点击「查看摘要」。
+              </div>
+            </div>
+            <div class="video-summary-content" id="videoSummaryContent" hidden>
+              <div class="video-summary-title" id="videoSummaryTitle"></div>
+              <div class="video-summary-meta" id="videoSummaryMeta"></div>
+              <div class="video-summary-body" id="videoSummaryBody"></div>
+            </div>
+          </div>
+        </section>
+
+        <section class="panel">
+          <div class="panel-header">
+            <div class="panel-title">运行日志</div>
+            <div class="log-toolbar">
+              <span id="logCountBadge" class="log-count">0 行</span>
+              <button id="clearLogBtn" class="log-clear-btn">清空</button>
+            </div>
+          </div>
+          <div class="panel-body">
+            <div id="pipelineLogConsole" class="log-console"></div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <script src="./renderer.js"></script>
+  </body>
+  </html>
+
