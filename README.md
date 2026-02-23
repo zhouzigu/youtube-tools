@@ -204,6 +204,8 @@ npm install
 npm run dist:mac
 ```
 
+说明：`dist:mac` 已默认使用 `--publish never`，仅构建安装包，不会触发 GitHub 发布，也不需要 `GH_TOKEN`。
+
 ---
 
 ## 10. License

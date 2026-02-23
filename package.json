@@ -8,7 +8,7 @@
     "start": "electron .",
     "pack": "electron-builder --dir",
     "dist:win": "electron-builder --win nsis",
-    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64",
+    "dist:mac": "electron-builder --mac dmg zip --x64 --arm64 --publish never",
     "dist:zip": "electron-builder --win zip",
     "cleanup:preview": "python scripts/cleanup_outputs.py --keep 8",
     "cleanup:apply": "python scripts/cleanup_outputs.py --keep 8 --apply"
